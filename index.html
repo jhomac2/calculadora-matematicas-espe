@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Notas — Matemáticas | ESPE Ciberseguridad</title>
+  <style>
+    :root {
+      --bg: #f1f5f3;
+      --surface: #ffffff;
+      --surface-alt: #f7faf8;
+      --border: #d8e3dd;
+      --text: #0f1f18;
+      --muted: #52685e;
+      --brand: #0b5d3b;
+      --brand-light: #128052;
+      --brand-soft: #e6f4ed;
+      --gold: #c99712;
+      --gold-soft: #fdf6e2;
+      --success: #15803d;
+      --success-soft: #e8f8ee;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 12px 30px -14px rgba(11, 93, 59, 0.18);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #08120e;
+        --surface: #0f1d17;
+        --surface-alt: #152820;
+        --border: #223b30;
+        --text: #ecfdf5;
+        --muted: #93b0a3;
+        --brand: #10b981;
+        --brand-light: #34d399;
+        --brand-soft: rgba(16, 185, 129, 0.14);
+        --gold: #eab308;
+        --gold-soft: rgba(234, 179, 8, 0.14);
+        --success: #22c55e;
+        --success-soft: rgba(34, 197, 94, 0.14);
+        --warning: #f59e0b;
+        --warning-soft: rgba(245, 158, 11, 0.16);
+        --danger: #f87171;
+        --danger-soft: rgba(239, 68, 68, 0.16);
+        --shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(18, 128, 82, 0.10), transparent 36%),
+        radial-gradient(circle at 90% 8%, rgba(201, 151, 18, 0.08), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* Encabezado */
+    .hero {
+      background: linear-gradient(135deg, #073d27 0%, #0b5d3b 58%, #0f4c3a 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 16px 36px -16px rgba(7, 61, 39, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 28px 28px;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .logo-wrap {
+      flex: 0 0 auto;
+      width: 68px;
+      height: 68px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-text {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: rgba(236, 253, 245, 0.86);
+    }
+
+    @media (max-width: 520px) {
+      .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px 18px;
+      }
+      .hero h1 {
+        font-size: 1.4rem;
+      }
+    }
+
+    /* Tarjetas */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .helper-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Resumen principal */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 660px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .score-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .score-big {
+      font-size: 3.1rem;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-out {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .pill-neutral { background: var(--brand-soft); color: var(--brand); }
+    .pill-pass { background: var(--success-soft); color: var(--success); }
+    .pill-warn { background: var(--warning-soft); color: var(--warning); }
+    .pill-fail { background: var(--danger-soft); color: var(--danger); }
+
+    .bar-wrap {
+      position: relative;
+      height: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: visible;
+      margin-top: 14px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--brand);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .bar-target {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      left: 70%; /* 14 / 20 */
+      width: 2px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+      position: relative;
+    }
+
+    .bar-labels .target-txt {
+      position: absolute;
+      left: 70%;
+      transform: translateX(-50%);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .breakdown-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      font-size: 0.87rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 420px) {
+      .breakdown-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bd-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 4px;
+    }
+
+    .bd-item:nth-last-child(-n+2) {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    @media (max-width: 420px) {
+      .bd-item:nth-last-child(2) {
+        border-bottom: 1px dashed var(--border);
+        padding-bottom: 4px;
+      }
+    }
+
+    .bd-item span { color: var(--muted); }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Alertas */
+    .alert {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      border-left: 4px solid var(--brand);
+      background: var(--brand-soft);
+      color: var(--text);
+    }
+
+    .alert.pass { border-left-color: var(--success); background: var(--success-soft); }
+    .alert.warn { border-left-color: var(--warning); background: var(--warning-soft); }
+    .alert.fail { border-left-color: var(--danger); background: var(--danger-soft); }
+
+    /* Secciones de componentes */
+    .components-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .comp-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+    }
+
+    .comp-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .comp-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 750;
+      font-size: 0.98rem;
+    }
+
+    .weight-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .comp-result {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comp-result strong {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .inputs-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .inputs-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .inputs-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .inputs-grid.cols-1 { grid-template-columns: minmax(0, 260px); }
+
+    @media (max-width: 600px) {
+      .inputs-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+      .inputs-grid.cols-1 { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 650;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    input[type="number"].invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-soft);
+    }
+
+    /* Botones */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.87rem;
+      font-weight: 650;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    .btn:hover { background: var(--surface-alt); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-brand {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .btn-brand:hover {
+      background: var(--brand-light);
+      border-color: var(--brand-light);
+    }
+
+    /* Sección 3er parcial */
+    .p3-card {
+      border: 1.5px solid var(--brand);
+    }
+
+    .p3-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 500px) {
+      .p3-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .p3-output {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .p3-need-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .p3-need-value {
+      font-size: 2.3rem;
+      font-weight: 850;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .p3-stats {
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 520px) {
+      .p3-stats { text-align: left; }
+    }
+
+    .p3-stats strong { color: var(--text); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .summary-actions, footer { display: none !important; }
+      .card { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
+      .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Encabezado con emblema SVG -->
+    <header class="hero">
+      <div class="logo-wrap" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="68" height="68" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="100%" stop-color="#d4a017"/>
+            </linearGradient>
+          </defs>
+          <!-- Escudo exterior -->
+          <path d="M40 5 L69 16 V37 C69 54 56 67 40 75 C24 67 11 54 11 37 V16 Z"
+                fill="rgba(255,255,255,0.08)" stroke="url(#goldGrad)" stroke-width="3"/>
+          <!-- Circuito interior -->
+          <path d="M23 30 H31 L35 25 M57 30 H49 L45 25 M23 48 H31 L35 53 M57 48 H49 L45 53"
+                stroke="rgba(253,230,138,0.65)" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="22" cy="30" r="2.2" fill="#fde68a"/>
+          <circle cx="58" cy="30" r="2.2" fill="#fde68a"/>
+          <circle cx="22" cy="48" r="2.2" fill="#fde68a"/>
+          <circle cx="58" cy="48" r="2.2" fill="#fde68a"/>
+          <!-- Candado minimalista / ciberseguridad -->
+          <path d="M33 36 V31 A7 7 0 0 1 47 31 V36"
+                fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <rect x="29" y="36" width="22" height="17" rx="4" fill="#10b981" stroke="#fde68a" stroke-width="1.8"/>
+          <circle cx="40" cy="43.5" r="2.3" fill="#073d27"/>
+          <rect x="38.9" y="45" width="2.2" height="4.2" rx="1" fill="#073d27"/>
+        </svg>
+      </div>
+      <div class="hero-text">
+        <span class="badge">ESPE • Ciberseguridad</span>
+        <h1>Matemáticas — Calculadora de Notas</h1>
+        <p>Todas las notas se ingresan sobre <strong>20</strong>. Se aprueba el parcial con <strong>14/20</strong> y la materia con <strong>42/60</strong>.</p>
+      </div>
+    </header>
+
+    <!-- Resumen del parcial -->
+    <section class="card">
+      <div class="summary-grid">
+        <div>
+          <div class="score-line">
+            <span class="score-big" id="totalScore">0.00</span>
+            <span class="score-out">/ 20</span>
+          </div>
+          <div class="pill pill-neutral" id="partialPill">Ingresa tus notas</div>
+
+          <div class="bar-wrap" aria-hidden="true">
+            <div class="bar-fill" id="partialBar"></div>
+            <div class="bar-target" title="Nota mínima: 14/20"></div>
+          </div>
+          <div class="bar-labels">
+            <span>0</span>
+            <span class="target-txt">14</span>
+            <span>20</span>
+          </div>
+        </div>
+
+        <div class="breakdown-box">
+          <div class="bd-item"><span>Deberes (3)</span><strong id="bdDeberes">0.00</strong></div>
+          <div class="bd-item"><span>Lección (2)</span><strong id="bdLeccion">0.00</strong></div>
+          <div class="bd-item"><span>Taller (2)</span><strong id="bdTaller">0.00</strong></div>
+          <div class="bd-item"><span>Cuaderno (1)</span><strong id="bdCuaderno">0.00</strong></div>
+          <div class="bd-item"><span>Pruebas (5)</span><strong id="bdPruebas">0.00</strong></div>
+          <div class="bd-item"><span>Examen (7)</span><strong id="bdExamen">0.00</strong></div>
+        </div>
+      </div>
+
+      <div class="alert" id="rangeAlert" hidden></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-brand" id="btnSendP1" type="button">Usar como Parcial 1</button>
+        <button class="btn btn-brand" id="btnSendP2" type="button">Usar como Parcial 2</button>
+        <button class="btn" id="btnPrint" type="button">Imprimir / PDF</button>
+        <button class="btn" id="btnClear" type="button">Limpiar parcial</button>
+      </div>
+    </section>
+
+    <!-- Componentes del parcial -->
+    <section class="card">
+      <div class="card-title-row">
+        <h2 class="card-title">Notas del parcial (sobre 20)</h2>
+        <span class="helper-note">Las casillas vacías cuentan como <strong>0</strong>.</span>
+      </div>
+
+      <div class="components-grid">
+        <!-- Deberes -->
+        <div class="comp-card">
+          <div class="comp-head">
+            <div class="comp-name">Deberes <span class="weight-tag">3 puntos</span></div>
+            <div class="comp-result">Promedio: <strong id="avgDeberes">0.00</strong>/20 → <strong id="ptsDeberes">0.00</strong> / 3.00 pts</div>
+          </div>
+          <div class="inputs-grid cols-4">
+            <div class="field"><label for="d1">Deber 1</label><input id="d1" data-key="d1" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+            <div class="field"><label for="d2">Deber 2</label><input id="d2" data-key="d2" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+            <div class="field"><label for="d3">Deber 3</label><input id="d3" data-key="d3" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+            <div class="field"><label for="d4">Deber 4</label><input id="d4" data-key="d4" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+          </div>
+        </div>
+
+        <!-- Lección -->
+        <div class="comp-card">
+          <div class="comp-head">
+            <div class="comp-name">Lección <span class="weight-tag">2 puntos</span></div>
+            <div class="comp-result">Aporte: <strong id="ptsLeccion">0.00</strong> / 2.00 pts</div>
+          </div>
+          <div class="inputs-grid cols-1">
+            <div class="field"><label for="leccion">Nota de lección</label><input id="leccion" data-key="leccion" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+          </div>
+        </div>
+
+        <!-- Taller -->
+        <div class="comp-card">
+          <div class="comp-head">
+            <div class="comp-name">Taller <span class="weight-tag">2 puntos</span></div>
+            <div class="comp-result">Aporte: <strong id="ptsTaller">0.00</strong> / 2.00 pts</div>
+          </div>
+          <div class="inputs-grid cols-1">
+            <div class="field"><label for="taller">Nota de taller</label><input id="taller" data-key="taller" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+          </div>
+        </div>
+
+        <!-- Cuaderno -->
+        <div class="comp-card">
+          <div class="comp-head">
+            <div class="comp-name">Cuaderno <span class="weight-tag">1 punto</span></div>
+            <div class="comp-result">Aporte: <strong id="ptsCuaderno">0.00</strong> / 1.00 pt</div>
+          </div>
+          <div class="inputs-grid cols-1">
+            <div class="field"><label for="cuaderno">Nota de cuaderno</label><input id="cuaderno" data-key="cuaderno" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+          </div>
+        </div>
+
+        <!-- Pruebas -->
+        <div class="comp-card">
+          <div class="comp-head">
+            <div class="comp-name">Pruebas <span class="weight-tag">5 puntos</span></div>
+            <div class="comp-result">Promedio: <strong id="avgPruebas">0.00</strong>/20 → <strong id="ptsPruebas">0.00</strong> / 5.00 pts</div>
+          </div>
+          <div class="inputs-grid cols-2">
+            <div class="field"><label for="p1">Prueba 1</label><input id="p1" data-key="p1" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+            <div class="field"><label for="p2">Prueba 2</label><input id="p2" data-key="p2" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+          </div>
+        </div>
+
+        <!-- Examen -->
+        <div class="comp-card">
+          <div class="comp-head">
+            <div class="comp-name">Examen <span class="weight-tag">7 puntos</span></div>
+            <div class="comp-result">Aporte: <strong id="ptsExamen">0.00</strong> / 7.00 pts</div>
+          </div>
+          <div class="inputs-grid cols-1">
+            <div class="field"><label for="examen">Nota de examen</label><input id="examen" data-key="examen" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="0 – 20" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculadora de 3er parcial -->
+    <section class="card p3-card" id="seccionP3">
+      <div class="card-title-row">
+        <h2 class="card-title">¿Quieres saber cuánto debes sacar en el tercer parcial?</h2>
+        <span class="weight-tag">Meta: 42 / 60 pts</span>
+      </div>
+
+      <div class="p3-inputs">
+        <div class="field">
+          <label for="parcial1">Primer Parcial (0 – 20)</label>
+          <input id="parcial1" data-key="parcial1" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="Ej. 14.50" />
+        </div>
+        <div class="field">
+          <label for="parcial2">Segundo Parcial (0 – 20)</label>
+          <input id="parcial2" data-key="parcial2" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="Ej. 13.00" />
+        </div>
+      </div>
+
+      <div class="p3-output">
+        <div>
+          <div class="p3-need-label">Necesitas en el Tercer Parcial</div>
+          <div class="p3-need-value" id="p3Need">—</div>
+        </div>
+        <div class="p3-stats">
+          <div>Suma P1 + P2: <strong id="p3Sum">0.00</strong> / 40</div>
+          <div>Para aprobar: <strong>42.00</strong> / 60</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap" aria-hidden="true">
+        <div class="bar-fill" id="p3Bar"></div>
+        <div class="bar-target" title="Meta: 42/60"></div>
+      </div>
+      <div class="bar-labels">
+        <span>0</span>
+        <span class="target-txt">42 pts</span>
+        <span>60</span>
+      </div>
+
+      <div class="alert" id="p3Alert">Ingresa la nota del Primer y Segundo Parcial para calcular cuánto necesitas en el tercero.</div>
+    </section>
+
+    <footer>
+      Matemáticas • ESPE Ciberseguridad — Los datos se guardan automáticamente en tu navegador.
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "espe_ciber_mate_notas_v1";
+    const PARTIAL_KEYS = ["d1", "d2", "d3", "d4", "leccion", "taller", "cuaderno", "p1", "p2", "examen"];
+    const ALL_KEYS = [...PARTIAL_KEYS, "parcial1", "parcial2"];
+
+    const inputs = {};
+    ALL_KEYS.forEach((k) => {
+      inputs[k] = document.getElementById(k);
+    });
+
+    const els = {
+      totalScore: document.getElementById("totalScore"),
+      partialPill: document.getElementById("partialPill"),
+      partialBar: document.getElementById("partialBar"),
+      rangeAlert: document.getElementById("rangeAlert"),
+      bdDeberes: document.getElementById("bdDeberes"),
+      bdLeccion: document.getElementById("bdLeccion"),
+      bdTaller: document.getElementById("bdTaller"),
+      bdCuaderno: document.getElementById("bdCuaderno"),
+      bdPruebas: document.getElementById("bdPruebas"),
+      bdExamen: document.getElementById("bdExamen"),
+      avgDeberes: document.getElementById("avgDeberes"),
+      ptsDeberes: document.getElementById("ptsDeberes"),
+      ptsLeccion: document.getElementById("ptsLeccion"),
+      ptsTaller: document.getElementById("ptsTaller"),
+      ptsCuaderno: document.getElementById("ptsCuaderno"),
+      avgPruebas: document.getElementById("avgPruebas"),
+      ptsPruebas: document.getElementById("ptsPruebas"),
+      ptsExamen: document.getElementById("ptsExamen"),
+      btnSendP1: document.getElementById("btnSendP1"),
+      btnSendP2: document.getElementById("btnSendP2"),
+      btnPrint: document.getElementById("btnPrint"),
+      btnClear: document.getElementById("btnClear"),
+      p3Need: document.getElementById("p3Need"),
+      p3Sum: document.getElementById("p3Sum"),
+      p3Bar: document.getElementById("p3Bar"),
+      p3Alert: document.getElementById("p3Alert"),
+      seccionP3: document.getElementById("seccionP3")
+    };
+
+    function fmt(n) {
+      return Number(n).toFixed(2);
+    }
+
+    function parseScore(input) {
+      const raw = input.value.trim();
+      if (raw === "") {
+        input.classList.remove("invalid");
+        return { value: 0, empty: true, invalid: false };
+      }
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0 || num > 20) {
+        input.classList.add("invalid");
+        const clamped = Number.isFinite(num) ? Math.max(0, Math.min(20, num)) : 0;
+        return { value: clamped, empty: false, invalid: true };
+      }
+      input.classList.remove("invalid");
+      return { value: num, empty: false, invalid: false };
+    }
+
+    function saveData() {
+      const data = {};
+      ALL_KEYS.forEach((k) => {
+        data[k] = inputs[k].value;
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch {
+        // Ignorar si localStorage no está disponible
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        ALL_KEYS.forEach((k) => {
+          if (typeof data[k] === "string") {
+            inputs[k].value = data[k];
+          }
+        });
+      } catch {
+        // Ignorar errores de lectura
+      }
+    }
+
+    let lastPartialTotal = 0;
+
+    function calculatePartial() {
+      const vals = {};
+      let anyEntered = false;
+      let anyInvalid = false;
+
+      PARTIAL_KEYS.forEach((k) => {
+        const res = parseScore(inputs[k]);
+        vals[k] = res.value;
+        if (!res.empty) anyEntered = true;
+        if (res.invalid) anyInvalid = true;
+      });
+
+      // Ponderación (vacías cuentan como 0)
+      const avgDeb = (vals.d1 + vals.d2 + vals.d3 + vals.d4) / 4;
+      const ptsDeb = avgDeb * (3 / 20);
+      const ptsLec = vals.leccion * (2 / 20);
+      const ptsTal = vals.taller * (2 / 20);
+      const ptsCua = vals.cuaderno * (1 / 20);
+      const avgPru = (vals.p1 + vals.p2) / 2;
+      const ptsPru = avgPru * (5 / 20);
+      const ptsExa = vals.examen * (7 / 20);
+
+      const total = ptsDeb + ptsLec + ptsTal + ptsCua + ptsPru + ptsExa;
+      lastPartialTotal = total;
+
+      els.avgDeberes.textContent = fmt(avgDeb);
+      els.ptsDeberes.textContent = fmt(ptsDeb);
+      els.ptsLeccion.textContent = fmt(ptsLec);
+      els.ptsTaller.textContent = fmt(ptsTal);
+      els.ptsCuaderno.textContent = fmt(ptsCua);
+      els.avgPruebas.textContent = fmt(avgPru);
+      els.ptsPruebas.textContent = fmt(ptsPru);
+      els.ptsExamen.textContent = fmt(ptsExa);
+
+      els.bdDeberes.textContent = fmt(ptsDeb);
+      els.bdLeccion.textContent = fmt(ptsLec);
+      els.bdTaller.textContent = fmt(ptsTal);
+      els.bdCuaderno.textContent = fmt(ptsCua);
+      els.bdPruebas.textContent = fmt(ptsPru);
+      els.bdExamen.textContent = fmt(ptsExa);
+
+      els.totalScore.textContent = fmt(total);
+      els.partialBar.style.width = `${Math.max(0, Math.min(100, (total / 20) * 100))}%`;
+
+      if (!anyEntered) {
+        els.partialPill.className = "pill pill-neutral";
+        els.partialPill.textContent = "Ingresa tus notas";
+        els.partialBar.style.background = "var(--brand)";
+      } else if (total >= 14) {
+        els.partialPill.className = "pill pill-pass";
+        els.partialPill.textContent = `Aprobado (+${fmt(total - 14)} sobre 14)`;
+        els.partialBar.style.background = "var(--success)";
+      } else {
+        els.partialPill.className = "pill pill-fail";
+        els.partialPill.textContent = `Bajo 14 (faltan ${fmt(14 - total)} pts)`;
+        els.partialBar.style.background = "var(--danger)";
+      }
+
+      if (anyInvalid) {
+        els.rangeAlert.hidden = false;
+        els.rangeAlert.className = "alert fail";
+        els.rangeAlert.textContent = "Hay una nota fuera del rango 0 – 20 (marcada en rojo). Corrígela para obtener el resultado exacto.";
+      } else {
+        els.rangeAlert.hidden = true;
+        els.rangeAlert.textContent = "";
+      }
+    }
+
+    function calculateP3() {
+      const r1 = parseScore(inputs.parcial1);
+      const r2 = parseScore(inputs.parcial2);
+
+      if (r1.invalid || r2.invalid) {
+        els.p3Need.textContent = "—";
+        els.p3Sum.textContent = "—";
+        els.p3Bar.style.width = "0%";
+        els.p3Bar.style.background = "var(--danger)";
+        els.p3Alert.className = "alert fail";
+        els.p3Alert.textContent = "Las notas del Primer y Segundo Parcial deben estar entre 0 y 20.";
+        return;
+      }
+
+      if (r1.empty && r2.empty) {
+        els.p3Need.textContent = "—";
+        els.p3Sum.textContent = "0.00";
+        els.p3Bar.style.width = "0%";
+        els.p3Bar.style.background = "var(--brand)";
+        els.p3Alert.className = "alert";
+        els.p3Alert.textContent = "Ingresa la nota del Primer y Segundo Parcial para calcular cuánto necesitas en el tercero.";
+        return;
+      }
+
+      const sum = r1.value + r2.value;
+      const needed = 42 - sum;
+
+      els.p3Sum.textContent = fmt(sum);
+      els.p3Bar.style.width = `${Math.max(0, Math.min(100, (sum / 60) * 100))}%`;
+
+      if (r1.empty || r2.empty) {
+        els.p3Need.textContent = `${fmt(Math.max(0, needed))} / 20`;
+        els.p3Bar.style.background = "var(--brand)";
+        els.p3Alert.className = "alert warn";
+        els.p3Alert.textContent = "Falta ingresar uno de los dos parciales (se está contando temporalmente como 0).";
+        return;
+      }
+
+      if (needed <= 0) {
+        els.p3Need.textContent = "0.00 / 20";
+        els.p3Bar.style.background = "var(--success)";
+        els.p3Alert.className = "alert pass";
+        els.p3Alert.textContent = `¡Ya aseguraste el aprobado! Con ${fmt(sum)} puntos en los dos primeros parciales ya superaste los 42 (te sobran ${fmt(sum - 42)} pts).`;
+      } else if (needed <= 14) {
+        els.p3Need.textContent = `${fmt(needed)} / 20`;
+        els.p3Bar.style.background = "var(--success)";
+        els.p3Alert.className = "alert pass";
+        els.p3Alert.textContent = `Vas en buen camino: necesitas ${fmt(needed)} / 20 en el Tercer Parcial para completar 42/60 y aprobar.`;
+      } else if (needed <= 20) {
+        els.p3Need.textContent = `${fmt(needed)} / 20`;
+        els.p3Bar.style.background = "var(--warning)";
+        els.p3Alert.className = "alert warn";
+        els.p3Alert.textContent = `Atención: necesitas ${fmt(needed)} / 20 en el Tercer Parcial (por encima de 14) para llegar a 42/60. ¡Todavía es posible!`;
+      } else {
+        const maxTotal = sum + 20;
+        els.p3Need.textContent = `${fmt(needed)} / 20`;
+        els.p3Bar.style.background = "var(--danger)";
+        els.p3Alert.className = "alert fail";
+        els.p3Alert.textContent = `Aviso: no alcanza en el Tercer Parcial. Necesitarías ${fmt(needed)} / 20, pero el máximo es 20. Incluso sacando 20/20 llegarías a ${fmt(maxTotal)} / 60 (te faltarían ${fmt(42 - maxTotal)} pts).`;
+      }
+    }
+
+    function updateAll() {
+      saveData();
+      calculatePartial();
+      calculateP3();
+    }
+
+    ALL_KEYS.forEach((k) => {
+      inputs[k].addEventListener("input", updateAll);
+    });
+
+    els.btnSendP1.addEventListener("click", () => {
+      inputs.parcial1.value = fmt(lastPartialTotal);
+      updateAll();
+      els.seccionP3.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    els.btnSendP2.addEventListener("click", () => {
+      inputs.parcial2.value = fmt(lastPartialTotal);
+      updateAll();
+      els.seccionP3.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    els.btnClear.addEventListener("click", () => {
+      PARTIAL_KEYS.forEach((k) => {
+        inputs[k].value = "";
+        inputs[k].classList.remove("invalid");
+      });
+      updateAll();
+    });
+
+    els.btnPrint.addEventListener("click", () => window.print());
+
+    loadData();
+    calculatePartial();
+    calculateP3();
+  </script>
+</body>
+</html>
