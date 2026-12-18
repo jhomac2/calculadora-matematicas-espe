@@ -618,7 +618,6 @@
       <div class="alert" id="rangeAlert" hidden></div>
 
       <div class="summary-actions">
-        <button class="btn btn-brand" id="btnSendP1" type="button">Usar como Parcial 1</button>
         <button class="btn btn-brand" id="btnSendP2" type="button">Usar como Parcial 2</button>
         <button class="btn" id="btnPrint" type="button">Imprimir / PDF</button>
         <button class="btn" id="btnClear" type="button">Limpiar parcial</button>
@@ -628,7 +627,7 @@
     <!-- Componentes del parcial -->
     <section class="card">
       <div class="card-title-row">
-        <h2 class="card-title">Notas del parcial (sobre 20)</h2>
+        <h2 class="card-title">Notas del Segundo Parcial (sobre 20)</h2>
         <span class="helper-note">Las casillas vacías cuentan como <strong>0</strong>.</span>
       </div>
 
@@ -781,7 +780,6 @@
       avgPruebas: document.getElementById("avgPruebas"),
       ptsPruebas: document.getElementById("ptsPruebas"),
       ptsExamen: document.getElementById("ptsExamen"),
-      btnSendP1: document.getElementById("btnSendP1"),
       btnSendP2: document.getElementById("btnSendP2"),
       btnPrint: document.getElementById("btnPrint"),
       btnClear: document.getElementById("btnClear"),
@@ -979,12 +977,6 @@
 
     ALL_KEYS.forEach((k) => {
       inputs[k].addEventListener("input", updateAll);
-    });
-
-    els.btnSendP1.addEventListener("click", () => {
-      inputs.parcial1.value = fmt(lastPartialTotal);
-      updateAll();
-      els.seccionP3.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
     els.btnSendP2.addEventListener("click", () => {
